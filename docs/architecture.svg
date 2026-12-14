@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" role="img"
+     aria-labelledby="title description">
+  <title id="title">PeerConnect architecture</title>
+  <desc id="description">Two React browsers join a room and report media readiness to a Node.js signaling service. The service starts a three-second countdown and relays WebRTC signaling. The browsers discover network addresses using STUN and exchange audio and video directly.</desc>
+  <defs>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0v26" fill="none" stroke="#e7eef5"/>
+    </pattern>
+    <marker id="signal-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0l10 5-10 5Z" fill="#146ac3"/>
+    </marker>
+    <marker id="media-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0l10 5-10 5Z" fill="#11745c"/>
+    </marker>
+    <marker id="stun-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0l10 5-10 5Z" fill="#6953a8"/>
+    </marker>
+    <g id="browser-icon" fill="none" stroke="#146ac3" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="52" height="38" rx="6"/>
+      <path d="M0 10h52M8 5h1m6 0h1m6 0h1"/>
+      <rect x="16" y="17" width="13" height="12" rx="2"/>
+      <path d="m29 21 8-4v12l-8-4"/>
+    </g>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172940; }
+      .title { font-size: 38px; font-weight: 750; letter-spacing: -1px; }
+      .heading { font-size: 22px; font-weight: 700; }
+      .body { font-size: 17px; fill: #385068; }
+      .small { font-size: 14px; fill: #385068; }
+      .label { font-size: 15px; font-weight: 650; }
+      .blue { fill: #125aa5; }
+      .green { fill: #11745c; }
+      .purple { fill: #6953a8; }
+      .card { fill: #fff; stroke: #146ac3; stroke-width: 2; }
+      .signal { stroke: #146ac3; marker-start: url(#signal-arrow); marker-end: url(#signal-arrow); }
+      .media { stroke: #11745c; marker-start: url(#media-arrow); marker-end: url(#media-arrow); }
+      .discovery { stroke: #6953a8; stroke-dasharray: 8 5; marker-start: url(#stun-arrow); marker-end: url(#stun-arrow); }
+      .line { fill: none; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="780" fill="#fbfdff"/>
+  <rect width="1280" height="780" fill="url(#grid)"/>
+  <text x="70" y="72" class="title">PeerConnect architecture</text>
+  <text x="72" y="106" class="body">Room-based, peer-to-peer video calling</text>
+
+  <g transform="translate(926 36)">
+    <rect width="284" height="91" rx="8" fill="#fff" stroke="#c4d2e1"/>
+    <path d="M16 22h35" class="line signal"/>
+    <path d="M16 45h35" class="line media"/>
+    <path d="M16 68h35" class="line discovery"/>
+    <text x="65" y="27" class="small">Socket.IO signaling</text>
+    <text x="65" y="50" class="small">Direct WebRTC media</text>
+    <text x="65" y="73" class="small">STUN address discovery</text>
+  </g>
+
+  <g transform="translate(70 154)">
+    <rect width="280" height="268" rx="12" class="card"/>
+    <use href="#browser-icon" x="26" y="28"/>
+    <text x="26" y="103" class="heading blue">Participant A</text>
+    <text x="26" y="138" class="body">React browser client</text>
+    <text x="26" y="167" class="small">Room code and media permissions</text>
+    <path d="M26 190h228" stroke="#d6e3ef"/>
+    <text x="26" y="221" class="label">WebRTC peer connection</text>
+    <text x="26" y="246" class="small">Camera, microphone, and playback</text>
+  </g>
+
+  <g transform="translate(930 154)">
+    <rect width="280" height="268" rx="12" class="card"/>
+    <use href="#browser-icon" x="26" y="28"/>
+    <text x="26" y="103" class="heading blue">Participant B</text>
+    <text x="26" y="138" class="body">React browser client</text>
+    <text x="26" y="167" class="small">Room code and media permissions</text>
+    <path d="M26 190h228" stroke="#d6e3ef"/>
+    <text x="26" y="221" class="label">WebRTC peer connection</text>
+    <text x="26" y="246" class="small">Camera, microphone, and playback</text>
+  </g>
+
+  <g transform="translate(470 154)">
+    <rect width="340" height="204" rx="12" class="card"/>
+    <rect x="23" y="25" width="43" height="43" rx="8" fill="#146ac3"/>
+    <path d="M33 39h23m-23 8h23m-23 8h23" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="81" y="52" class="heading blue">Signaling service</text>
+    <text x="23" y="98" class="body">Node.js · Express · Socket.IO</text>
+    <text x="23" y="129" class="small">Tracks room members and media readiness</text>
+    <text x="23" y="152" class="small">Starts the countdown and selects an initiator</text>
+    <text x="23" y="175" class="small">Relays offers, answers, and ICE candidates</text>
+  </g>
+
+  <path d="M356 246h108" class="line signal"/>
+  <path d="M816 246h108" class="line signal"/>
+  <text x="410" y="231" text-anchor="middle" class="label blue">Socket.IO</text>
+  <text x="870" y="231" text-anchor="middle" class="label blue">Socket.IO</text>
+
+  <path d="M356 396h568" class="line media"/>
+  <rect x="539" y="379" width="202" height="34" rx="17" fill="#edf9f4" stroke="#9ccfbf"/>
+  <text x="640" y="402" text-anchor="middle" class="label green">Direct audio and video</text>
+
+  <path d="M210 428v104h254" class="line discovery"/>
+  <path d="M1070 428v104H816" class="line discovery"/>
+  <text x="336" y="519" text-anchor="middle" class="small purple">Discover public address</text>
+  <text x="944" y="519" text-anchor="middle" class="small purple">Discover public address</text>
+
+  <g transform="translate(470 475)">
+    <rect width="340" height="114" rx="12" fill="#fff" stroke="#6953a8" stroke-width="2"/>
+    <circle cx="46" cy="55" r="21" fill="#f1ecfc"/>
+    <path d="M36 53q10-10 20 0m-17 4q7-7 14 0m-11 4q4-4 8 0" fill="none" stroke="#6953a8" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="46" cy="65" r="1.7" fill="#6953a8"/>
+    <text x="81" y="47" class="heading purple">STUN services</text>
+    <text x="81" y="76" class="body">Google and Twilio</text>
+  </g>
+
+  <g transform="translate(70 624)">
+    <rect width="1140" height="112" rx="10" fill="#f3f8fd" stroke="#7e9fbe" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <text x="23" y="31" class="label blue">Call setup</text>
+    <path d="M386 46v45m375-45v45" stroke="#c8d9e9"/>
+    <text x="23" y="62" class="label">Join and allow media access</text>
+    <text x="23" y="87" class="small">Each browser signals when it is ready.</text>
+    <text x="409" y="62" class="label">Count down and connect</text>
+    <text x="409" y="87" class="small">After 3 seconds, one browser sends the offer.</text>
+    <text x="784" y="62" class="label">Play audio and video</text>
+    <text x="784" y="87" class="small">If connecting takes 30 seconds, either side can retry.</text>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo } from "react";
 import { io } from "socket.io-client";
 
 const SocketContext = createContext(null);
@@ -8,6 +8,8 @@ export const useSocket = () => {
 };
 
 export const SocketProvider = (props) => {
+    // eslint-disable-next-line react/prop-types
+    const { children } = props;
     const socketUrl = useMemo(() => {
         if (import.meta.env.PROD) {
             return import.meta.env.VITE_SOCKET_SERVER_URL;
@@ -19,21 +21,18 @@ export const SocketProvider = (props) => {
         io(socketUrl, {
             withCredentials: true,
             transports: ['websocket', 'polling'],
-            autoConnect: true
+            autoConnect: false
         })
     , [socketUrl]);
 
-    socket.on('connect_error', (err) => {
-        console.log('Connection error:', err);
-    });
-
-    socket.on('connect', () => {
-        console.log('Connected to socket server');
-    });
+    useEffect(() => {
+        socket.connect();
+        return () => socket.disconnect();
+    }, [socket]);
 
     return (
         <SocketContext.Provider value={{ socket }}>
-            {props.children}
+            {children}
         </SocketContext.Provider>
     );
 };

@@ -25,78 +25,111 @@ const io = new Server(server, {
     connectTimeout: 60000
 });
 
-// Socket connection handling
+const countdownMs = 3_000;
+const connectionTimeoutMs = 30_000;
+const rooms = new Map();
+let nextAttemptId = 0;
+
+function failCall(room, message) {
+    clearTimeout(room.timer);
+    room.attempt = null;
+    room.phase = "failed";
+    io.to(room.key).emit("call-failed", { message });
+}
+
+function startCountdown(room) {
+    if (room.phase !== "waiting" || room.ready.size !== 2) return;
+
+    const [initiatorId] = room.ready;
+    const attempt = { id: ++nextAttemptId, initiatorId, connected: new Set() };
+    const participants = io.to(room.key);
+    room.attempt = attempt;
+    room.phase = "countdown";
+    participants.emit("call-countdown", { durationMs: countdownMs });
+
+    room.timer = setTimeout(() => {
+        room.phase = "connecting";
+        participants.emit("call-start", { attemptId: attempt.id, initiatorId });
+        room.timer = setTimeout(() => {
+            failCall(room, "The call timed out. Try again.");
+        }, connectionTimeoutMs);
+    }, countdownMs);
+}
+
 io.on("connection", (socket) => {
-    console.log(`New connection established: ${socket.id}`);
+    let room;
 
-    // Handle join room event
-    socket.on("join-room", async (data) => {
-        try {
-            const roomId = data?.roomId;
-            if (typeof roomId !== "string" || !roomId.trim()) {
-                socket.emit("error", { message: "Enter a room code" });
-                return;
-            }
+    function leaveRoom() {
+        if (!room) return;
 
-            const room = `room:${roomId}`;
-            await socket.join(room);
-            const members = io.sockets.adapter.rooms.get(room);
-            const peerId = [...members].find(id => id !== socket.id);
-            socket.to(room).emit("user-joined", { id: socket.id });
-            socket.emit("join-room", { roomId, peerId });
-            console.log(`User ${socket.id} joined room ${roomId}`);
-        } catch (error) {
-            console.error('Error in join-room:', error);
-            socket.emit('error', { message: 'Failed to join room' });
+        const wasInCall = room.phase === "connecting" || room.phase === "connected";
+        socket.leave(room.key);
+        room.members.delete(socket.id);
+        room.ready.delete(socket.id);
+        clearTimeout(room.timer);
+        room.attempt = null;
+        room.phase = "waiting";
+        if (room.members.size === 0) rooms.delete(room.key);
+        else io.to(room.key).emit("call-waiting", { participantLeft: wasInCall });
+        room = undefined;
+    }
+
+    socket.on("join-room", (data, acknowledge) => {
+        if (typeof acknowledge !== "function") return;
+        const roomId = typeof data?.roomId === "string" ? data.roomId.trim() : "";
+        if (!roomId) return acknowledge({ error: "Enter a room code." });
+
+        const key = `room:${roomId}`;
+        if (room?.key === key) return acknowledge({});
+
+        let destination = rooms.get(key);
+        if (destination?.members.size === 2) return acknowledge({ error: "This room is full." });
+        if (!destination) {
+            destination = { key, members: new Set(), ready: new Set(), phase: "waiting" };
+            rooms.set(key, destination);
+        }
+
+        leaveRoom();
+        room = destination;
+        room.members.add(socket.id);
+        socket.join(key);
+        acknowledge({});
+    });
+
+    socket.on("room-ready", () => {
+        if (!room) return;
+        room.ready.add(socket.id);
+        startCountdown(room);
+    });
+
+    socket.on("call-signal", (signal) => {
+        if (!room?.attempt || signal?.attemptId !== room.attempt.id || room.phase === "countdown") return;
+        socket.to(room.key).emit("call-signal", signal);
+    });
+
+    socket.on("call-connected", (attemptId) => {
+        if (room?.phase !== "connecting" || attemptId !== room.attempt.id) return;
+        room.attempt.connected.add(socket.id);
+        if (room.attempt.connected.size === 2) {
+            clearTimeout(room.timer);
+            room.phase = "connected";
         }
     });
 
-    // Handle call initiation
-    socket.on("user-call", ({ to, offer }) => {
-        try {
-            io.to(to).emit("incoming-call", { from: socket.id, offer });
-            console.log(`Call initiated from ${socket.id} to ${to}`);
-        } catch (error) {
-            console.error('Error in user-call:', error);
-            socket.emit('error', { message: 'Failed to initiate call' });
+    socket.on("call-failed", (attemptId) => {
+        if (room?.attempt && attemptId === room.attempt.id && room.phase !== "countdown") {
+            failCall(room, "The call couldn’t connect. Try again.");
         }
     });
 
-    // Handle call acceptance
-    socket.on("call-accepted", ({ to, ans }) => {
-        try {
-            io.to(to).emit("call-accepted", { from: socket.id, ans });
-            console.log(`Call accepted by ${socket.id}`);
-        } catch (error) {
-            console.error('Error in call-accepted:', error);
-            socket.emit('error', { message: 'Failed to accept call' });
-        }
+    socket.on("call-retry", () => {
+        if (room?.phase !== "failed") return;
+        room.phase = "waiting";
+        startCountdown(room);
     });
 
-    // Handle WebRTC negotiation
-    socket.on("peer-nego-needed", ({ to, offer }) => {
-        try {
-            io.to(to).emit("peer-nego-needed", { from: socket.id, offer });
-        } catch (error) {
-            console.error('Error in peer-nego-needed:', error);
-            socket.emit('error', { message: 'Negotiation failed' });
-        }
-    });
-
-    // Handle negotiation completion
-    socket.on("peer-nego-done", ({ to, ans }) => {
-        try {
-            io.to(to).emit("peer-nego-final", { from: socket.id, ans });
-        } catch (error) {
-            console.error('Error in peer-nego-done:', error);
-            socket.emit('error', { message: 'Negotiation completion failed' });
-        }
-    });
-
-    // Handle disconnection
-    socket.on("disconnect", () => {
-        console.log(`User disconnected: ${socket.id}`);
-    });
+    socket.on("leave-room", leaveRoom);
+    socket.on("disconnecting", leaveRoom);
 });
 
 // Health check endpoint
