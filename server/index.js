@@ -25,30 +25,26 @@ const io = new Server(server, {
     connectTimeout: 60000
 });
 
-// Store active connections
-const emailToSocketMapping = new Map();
-const socketToEmailMapping = new Map();
-
 // Socket connection handling
 io.on("connection", (socket) => {
     console.log(`New connection established: ${socket.id}`);
 
     // Handle join room event
-    socket.on("join-room", (data) => {
+    socket.on("join-room", async (data) => {
         try {
-            const { roomId, email } = data;
-            console.log(`User ${email} joining room ${roomId}`);
-            
-            // Store mappings
-            emailToSocketMapping.set(email, socket.id);
-            socketToEmailMapping.set(socket.id, email);
-            
-            // Join room and notify others
-            socket.join(roomId);
-            io.to(roomId).emit("user-joined", { email, id: socket.id });
-            io.to(socket.id).emit("join-room", data);
-            
-            console.log(`User ${email} successfully joined room ${roomId}`);
+            const roomId = data?.roomId;
+            if (typeof roomId !== "string" || !roomId.trim()) {
+                socket.emit("error", { message: "Enter a room code" });
+                return;
+            }
+
+            const room = `room:${roomId}`;
+            await socket.join(room);
+            const members = io.sockets.adapter.rooms.get(room);
+            const peerId = [...members].find(id => id !== socket.id);
+            socket.to(room).emit("user-joined", { id: socket.id });
+            socket.emit("join-room", { roomId, peerId });
+            console.log(`User ${socket.id} joined room ${roomId}`);
         } catch (error) {
             console.error('Error in join-room:', error);
             socket.emit('error', { message: 'Failed to join room' });
@@ -99,14 +95,7 @@ io.on("connection", (socket) => {
 
     // Handle disconnection
     socket.on("disconnect", () => {
-        try {
-            const email = socketToEmailMapping.get(socket.id);
-            socketToEmailMapping.delete(socket.id);
-            emailToSocketMapping.delete(email);
-            console.log(`User disconnected: ${socket.id}`);
-        } catch (error) {
-            console.error('Error handling disconnect:', error);
-        }
+        console.log(`User disconnected: ${socket.id}`);
     });
 });
 

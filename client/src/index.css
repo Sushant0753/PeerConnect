@@ -1,3 +1,161 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.lobby {
+    --canvas: #ffecaa;
+    --surface: #fffcf3;
+    --input: #fff;
+    --ink: #242044;
+    --muted: #544e69;
+    --edge: #d3c5ac;
+    --accent: #5333ad;
+    --accent-hover: #40258f;
+    --button-ink: #fff;
+    --shadow: rgb(61 40 74 / 18%);
+
+    color-scheme: light;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    place-items: center;
+    padding: 6rem 1.25rem;
+    color: var(--ink);
+    background: var(--canvas) url("../../docs/IMG_1965.PNG") center / cover no-repeat;
+}
+
+.lobby[data-theme="dark"] {
+    --canvas: #171533;
+    --surface: #211c3b;
+    --input: #181530;
+    --ink: #fcf8ff;
+    --muted: #ccc4df;
+    --edge: #665985;
+    --accent: #c1a8ff;
+    --accent-hover: #d4c3ff;
+    --button-ink: #23153e;
+    --shadow: rgb(5 4 18 / 55%);
+
+    color-scheme: dark;
+    background-image: url("../../docs/IMG_1966.PNG");
+}
+
+.lobby-header {
+    position: absolute;
+    inset: clamp(0.75rem, 3vw, 1.5rem) clamp(0.75rem, 3vw, 2rem) auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.lobby-brand,
+.lobby-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: 0 4px 16px var(--shadow);
+    white-space: nowrap;
+}
+
+.lobby-brand {
+    padding: 0.375rem 0.875rem 0.375rem 0.375rem;
+    font-weight: 750;
+}
+
+.lobby-brand-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--button-ink);
+    background: var(--accent);
+}
+
+.lobby-theme {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.lobby-theme:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.lobby-card {
+    width: min(100%, 25rem);
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    border: 1px solid var(--edge);
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: 0 16px 56px var(--shadow);
+}
+
+.lobby-card h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.lobby-card p {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.lobby-form {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.lobby-form label {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.lobby-form input,
+.lobby-form button {
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.65rem 0.875rem;
+    border-radius: 0.75rem;
+}
+
+.lobby-form input {
+    border: 1px solid var(--edge);
+    background: var(--input);
+}
+
+.lobby-form input::placeholder {
+    color: var(--muted);
+}
+
+.lobby-form button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    color: var(--button-ink);
+    background: var(--accent);
+    font-weight: 750;
+}
+
+.lobby-form button:hover {
+    background: var(--accent-hover);
+}
+
+.lobby :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
