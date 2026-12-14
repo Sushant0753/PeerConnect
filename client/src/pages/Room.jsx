@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useSocket } from "../providers/Sockets";
 import ReactPlayer from "react-player";
+import { useLocation } from "react-router-dom";
 import peer from "../service/peer";
 
 const RoomPage = () => {
     const { socket } = useSocket();
-    const [remoteSocketId, setRemoteSocketId] = useState(null);
+    const { state } = useLocation();
+    const [remoteSocketId, setRemoteSocketId] = useState(
+      state?.joinedSocketId === socket.id ? (state?.peerId ?? null) : null
+    );
     const [myStream, setMyStream] = useState();
     const [remoteStream, setRemoteStream] = useState();
     const [isMuted, setIsMuted] = useState(false);
@@ -14,8 +18,7 @@ const RoomPage = () => {
     const [streamSent, setStreamSent] = useState(false);
     const [isDisconnected, setIsDisconnected] = useState(false);
 
-  const handleNewUserJoined = useCallback(({email, id}) =>{
-    console.log(`Email ${email} joined the room`);
+  const handleNewUserJoined = useCallback(({ id }) =>{
     setRemoteSocketId(id);
     setIsDisconnected(false);
   }, [])

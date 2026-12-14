@@ -1,67 +1,86 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { useSocket } from "../providers/Sockets";
+import { useEffect, useState } from "react";
+import { ArrowRight, Moon, Sun, Video } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useSocket } from "../providers/Sockets";
 
-const Homepage = ()=>{
-    const {socket} = useSocket();
+const themeKey = "peerconnect-theme";
+const darkModeQuery = "(prefers-color-scheme: dark)";
+
+export default function Homepage() {
+    const { socket } = useSocket();
     const navigate = useNavigate();
-    
-    const [email, setEmail] = useState("");
     const [roomId, setRoomId] = useState("");
+    const [themeOverride, setThemeOverride] = useState(() => {
+        const savedTheme = localStorage.getItem(themeKey);
+        return savedTheme === "light" || savedTheme === "dark" ? savedTheme : undefined;
+    });
+    const [systemIsDark, setSystemIsDark] = useState(() => window.matchMedia(darkModeQuery).matches);
+    const theme = themeOverride ?? (systemIsDark ? "dark" : "light");
 
-    const handleRoomJoined = useCallback(
-        (data) => {
-            const {email, roomId} = data;
-            navigate(`/room/${roomId}`)
-        },
-        [navigate]
-    );
+    useEffect(() => {
+        const media = window.matchMedia(darkModeQuery);
+        const updateTheme = () => setSystemIsDark(media.matches);
+        media.addEventListener("change", updateTheme);
+        return () => media.removeEventListener("change", updateTheme);
+    }, []);
 
-    useEffect(()=> {
-        socket.on("join-room", handleRoomJoined);
-        return ()=> {
-            socket.off("join-room", handleRoomJoined);
+    useEffect(() => {
+        function handleRoomJoined({ roomId, peerId }) {
+            navigate(`/room/${encodeURIComponent(roomId)}`, {
+                state: { peerId, joinedSocketId: socket.id },
+            });
         }
-    }, [socket, handleRoomJoined])
 
-    const handleSubmitForm = useCallback((e)=>{
-        e.preventDefault();
-        socket.emit("join-room", {email, roomId});
-    },[email, roomId, socket])
+        socket.on("join-room", handleRoomJoined);
+        return () => socket.off("join-room", handleRoomJoined);
+    }, [navigate, socket]);
 
-    return(
-        <div className="flex justify-center items-center min-h-screen bg-gray-100">
-            <div className="flex flex-col space-y-6 p-8 bg-white shadow-lg rounded-lg max-w-md w-full">
-                <h2 className="text-2xl font-bold text-gray-800 text-center">Join a Room</h2>
-                <form onSubmit={handleSubmitForm} className="flex flex-col space-y-6">
+    function toggleTheme() {
+        const nextTheme = theme === "dark" ? "light" : "dark";
+        localStorage.setItem(themeKey, nextTheme);
+        setThemeOverride(nextTheme);
+    }
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        const code = roomId.trim();
+        if (code) socket.emit("join-room", { roomId: code });
+    }
+
+    return (
+        <main className="lobby" data-theme={theme}>
+            <header className="lobby-header">
+                <span className="lobby-brand">
+                    <span className="lobby-brand-icon"><Video size={20} aria-hidden="true" /></span>
+                    PeerConnect
+                </span>
+                <button type="button" className="lobby-theme" onClick={toggleTheme}>
+                    {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+                    <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+                </button>
+            </header>
+
+            <section className="lobby-card" aria-labelledby="join-title">
+                <h1 id="join-title">Join a room</h1>
+                <p id="room-help">Use a shared code or make one up and send it to the person you’re calling.</p>
+                <form className="lobby-form" onSubmit={handleSubmit}>
+                    <label htmlFor="room-code">Room code</label>
                     <input
-                        type="email"
-                        id="email"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        placeholder="Enter your email"
-                        className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        required
-                    />
-                    <input
-                        type="text"
-                        id="roomId"
+                        id="room-code"
                         value={roomId}
-                        onChange={e => setRoomId(e.target.value)}
-                        placeholder="Create/Enter Room Code"
-                        className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onChange={event => setRoomId(event.target.value)}
+                        placeholder="Enter room code"
+                        aria-describedby="room-help"
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         required
                     />
-                    <button
-                        type="submit"
-                        className="px-4 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200"
-                    >
-                        Join Room
+                    <button type="submit">
+                        Join room <ArrowRight size={18} aria-hidden="true" />
                     </button>
                 </form>
-            </div>
-        </div>
-    )
-};
-
-export default Homepage;
+            </section>
+        </main>
+    );
+}

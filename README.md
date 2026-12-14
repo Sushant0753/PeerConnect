@@ -8,6 +8,7 @@ A real-time peer-to-peer video calling application built with React, Node.js, So
 - Audio mute/unmute functionality
 - Video toggle functionality
 - Room-based communication
+- Room-code entry with light and dark lobby themes
 - Peer-to-peer connection using WebRTC
 - Responsive design with Tailwind CSS
 
@@ -19,6 +20,36 @@ A real-time peer-to-peer video calling application built with React, Node.js, So
 - **Video Calling**: WebRTC
 - **Styling**: Tailwind CSS
 - **Routing**: React Router
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Signaling["Signaling service"]
+        Server["Node.js · Express · Socket.IO<br/>In-memory rooms and socket IDs"]
+    end
+
+    subgraph Call["Two browser clients"]
+        direction LR
+        A["Participant A<br/>React lobby and call UI<br/>WebRTC peer connection"]
+        B["Participant B<br/>React lobby and call UI<br/>WebRTC peer connection"]
+        A <-->|"WebRTC audio and video"| B
+    end
+
+    Server <-->|"Socket.IO signaling"| A
+    Server <-->|"Socket.IO signaling"| B
+    A -.-> STUN["Google and Twilio STUN<br/>ICE address discovery"]
+    B -.-> STUN
+
+    classDef server fill:#eaf4ff,stroke:#1673bd,color:#14283e
+    classDef browser fill:#f3eeff,stroke:#7754b8,color:#2d2044
+    classDef network fill:#eaf8f3,stroke:#2d8c72,color:#143b33
+    class Server server
+    class A,B browser
+    class STUN network
+```
+
+Each browser submits a room code over Socket.IO. The server groups sockets by room and relays WebRTC offers, answers, and renegotiation messages. The browsers use the configured STUN servers for ICE address discovery and exchange audio and video peer to peer.
 
 ## Prerequisites
 
@@ -76,8 +107,8 @@ npm run dev
 ## Usage
 
 1. Open the application in your browser
-2. Enter your email and a room code
-3. Share the room code with another user
+2. Enter a room code or make one up, then click **Join room**
+3. Share the same code with the other participant
 4. Once both users are in the room, click the "Call" button to initiate the video call
 5. Use the control buttons to:
    - Toggle microphone
