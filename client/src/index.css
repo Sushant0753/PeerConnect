@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+.room-screen {
+    --waiting-landscape: url("../../docs/IMG_1980.jpg");
+    --waiting-portrait: url("../../docs/IMG_1982.jpg");
+    --disconnected-landscape: url("../../docs/IMG_1974.jpg");
+    --disconnected-portrait: url("../../docs/IMG_1976.jpg");
+    --room-art: var(--waiting-landscape);
+
+    background: #111827 var(--room-art) center / cover no-repeat;
+}
+
+.room-screen[data-theme="dark"] {
+    --waiting-landscape: url("../../docs/IMG_1981.jpg");
+    --waiting-portrait: url("../../docs/IMG_1983.jpg");
+    --disconnected-landscape: url("../../docs/IMG_1975.jpg");
+    --disconnected-portrait: url("../../docs/IMG_1977.jpg");
+}
+
+.room-screen[data-room-state="disconnected"] {
+    --room-art: var(--disconnected-landscape);
+}
+
+@media (max-width: 767px) {
+    .room-screen {
+        --room-art: var(--waiting-portrait);
+    }
+
+    .room-screen[data-room-state="disconnected"] {
+        --room-art: var(--disconnected-portrait);
+    }
+}
+
+.room-screen[data-room-state="active"] {
+    background-image: none;
+}
+
 .lobby {
     --canvas: #ffecaa;
     --surface: #fffcf3;

@@ -1,50 +1,17 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Moon, Sun, Video } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useSocket } from "../providers/Sockets";
-
-const themeKey = "peerconnect-theme";
-const darkModeQuery = "(prefers-color-scheme: dark)";
+import { useTheme } from "../service/useTheme";
 
 export default function Homepage() {
-    const { socket } = useSocket();
     const navigate = useNavigate();
     const [roomId, setRoomId] = useState("");
-    const [themeOverride, setThemeOverride] = useState(() => {
-        const savedTheme = localStorage.getItem(themeKey);
-        return savedTheme === "light" || savedTheme === "dark" ? savedTheme : undefined;
-    });
-    const [systemIsDark, setSystemIsDark] = useState(() => window.matchMedia(darkModeQuery).matches);
-    const theme = themeOverride ?? (systemIsDark ? "dark" : "light");
-
-    useEffect(() => {
-        const media = window.matchMedia(darkModeQuery);
-        const updateTheme = () => setSystemIsDark(media.matches);
-        media.addEventListener("change", updateTheme);
-        return () => media.removeEventListener("change", updateTheme);
-    }, []);
-
-    useEffect(() => {
-        function handleRoomJoined({ roomId, peerId }) {
-            navigate(`/room/${encodeURIComponent(roomId)}`, {
-                state: { peerId, joinedSocketId: socket.id },
-            });
-        }
-
-        socket.on("join-room", handleRoomJoined);
-        return () => socket.off("join-room", handleRoomJoined);
-    }, [navigate, socket]);
-
-    function toggleTheme() {
-        const nextTheme = theme === "dark" ? "light" : "dark";
-        localStorage.setItem(themeKey, nextTheme);
-        setThemeOverride(nextTheme);
-    }
+    const { theme, toggleTheme } = useTheme();
 
     function handleSubmit(event) {
         event.preventDefault();
         const code = roomId.trim();
-        if (code) socket.emit("join-room", { roomId: code });
+        if (code) navigate(`/room/${encodeURIComponent(code)}`);
     }
 
     return (
@@ -62,7 +29,7 @@ export default function Homepage() {
 
             <section className="lobby-card" aria-labelledby="join-title">
                 <h1 id="join-title">Join a room</h1>
-                <p id="room-help">Use a shared code or make one up and send it to the person you’re calling.</p>
+                <p id="room-help">Share a room code with the person you’re calling. The call starts automatically once you’re both ready.</p>
                 <form className="lobby-form" onSubmit={handleSubmit}>
                     <label htmlFor="room-code">Room code</label>
                     <input
