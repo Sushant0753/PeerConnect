@@ -102,6 +102,10 @@ The deployed frontend requests `GET /health` on the backend configured in `VITE_
 
 Render Free services can spin down after 15 minutes without inbound traffic, so the first visit after everyone closes PeerConnect can still have a cold start. [Render Free services](https://render.com/docs/free#spinning-down-on-idle)
 
+### Calls across different networks
+
+PeerConnect uses public Google and Twilio STUN servers for direct calls. Calls can time out if the participants' networks block direct WebRTC traffic.
+
 ## Contributing
 
 1. Fork the repository

@@ -41,7 +41,7 @@ function startCountdown(room) {
     if (room.phase !== "waiting" || room.ready.size !== 2) return;
 
     const [initiatorId] = room.ready;
-    const attempt = { id: ++nextAttemptId, initiatorId, connected: new Set() };
+    const attempt = { id: ++nextAttemptId, initiatorId, connected: new Set(), answered: false };
     const participants = io.to(room.key);
     room.attempt = attempt;
     room.phase = "countdown";
@@ -51,7 +51,11 @@ function startCountdown(room) {
         room.phase = "connecting";
         participants.emit("call-start", { attemptId: attempt.id, initiatorId });
         room.timer = setTimeout(() => {
-            failCall(room, "The call timed out. Try again.");
+            const stage = attempt.answered ? "media connection" : "offer and answer exchange";
+            console.warn(`Call attempt ${attempt.id} timed out during ${stage}.`);
+            failCall(room, attempt.answered
+                ? "Audio and video couldn’t connect on these networks. Try again."
+                : "The browsers didn’t finish setting up the call. Try again.");
         }, connectionTimeoutMs);
     }, countdownMs);
 }
@@ -104,6 +108,9 @@ io.on("connection", (socket) => {
 
     socket.on("call-signal", (signal) => {
         if (!room?.attempt || signal?.attemptId !== room.attempt.id || room.phase === "countdown") return;
+        if (signal.description?.type === "answer" && socket.id !== room.attempt.initiatorId) {
+            room.attempt.answered = true;
+        }
         socket.to(room.key).emit("call-signal", signal);
     });
 
