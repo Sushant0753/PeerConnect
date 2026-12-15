@@ -58,7 +58,7 @@
     place-items: center;
     padding: 6rem 1.25rem;
     color: var(--ink);
-    background: var(--canvas) url("../../docs/IMG_1965.PNG") center / cover no-repeat;
+    background: var(--canvas) url("../../docs/Background_1.jpg") center / cover no-repeat;
 }
 
 .lobby[data-theme="dark"] {
@@ -74,7 +74,7 @@
     --shadow: rgb(5 4 18 / 55%);
 
     color-scheme: dark;
-    background-image: url("../../docs/IMG_1966.PNG");
+    background-image: url("../../docs/Background_2.jpg");
 }
 
 .lobby-header {
