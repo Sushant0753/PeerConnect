@@ -75,7 +75,7 @@ export default function RoomPage() {
             <div className="relative flex flex-1 items-end justify-center">
                 <video
                     ref={remoteVideo}
-                    className="absolute inset-0 h-full w-full bg-gray-900 object-contain"
+                    className="absolute inset-0 h-full w-full object-contain"
                     autoPlay
                     playsInline
                     aria-label="Remote participant"

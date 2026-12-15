@@ -132,9 +132,9 @@ io.on("connection", (socket) => {
     socket.on("disconnecting", leaveRoom);
 });
 
-// Health check endpoint
-app.get('/', (req, res) => {
-    res.status(200).json({ 
+// Serve an uncached response so each probe reaches the web service.
+app.get(['/', '/health'], (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({
         status: 'healthy',
         timestamp: new Date().toISOString()
     });

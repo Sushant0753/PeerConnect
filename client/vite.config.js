@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   server:{
     fs: {
-      allow: [searchForWorkspaceRoot("."), fileURLToPath(new URL("../docs", import.meta.url))],
+      allow: [searchForWorkspaceRoot("."), fileURLToPath(new URL("../images", import.meta.url))],
     },
     proxy: {
       'socket.io/' : 'http://localhost:8000',

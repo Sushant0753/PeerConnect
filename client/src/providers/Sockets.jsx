@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo } from "react";
 import { io } from "socket.io-client";
 
 const SocketContext = createContext(null);
+const healthCheckIntervalMs = 5 * 60 * 1_000;
 
 export const useSocket = () => {
     return useContext(SocketContext);
@@ -29,6 +30,25 @@ export const SocketProvider = (props) => {
         socket.connect();
         return () => socket.disconnect();
     }, [socket]);
+
+    useEffect(() => {
+        if (!import.meta.env.PROD || !socketUrl) return;
+
+        const healthUrl = new URL("/health", socketUrl);
+        const controller = new AbortController();
+
+        function checkHealth() {
+            // Socket.IO handles reconnecting if the backend is unavailable.
+            void fetch(healthUrl, { cache: "no-store", signal: controller.signal }).catch(() => {});
+        }
+
+        checkHealth();
+        const timer = window.setInterval(checkHealth, healthCheckIntervalMs);
+        return () => {
+            window.clearInterval(timer);
+            controller.abort();
+        };
+    }, [socketUrl]);
 
     return (
         <SocketContext.Provider value={{ socket }}>
