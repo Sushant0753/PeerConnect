@@ -23,7 +23,7 @@ A real-time peer-to-peer video calling application built with React, Node.js, So
 
 ## Architecture
 
-![PeerConnect architecture showing two browsers, the Socket.IO signaling service, STUN discovery, and direct WebRTC audio and video](docs/architecture.svg)
+![PeerConnect architecture showing two browsers, the Socket.IO signaling service, STUN discovery, and direct WebRTC audio and video](images/architecture.svg)
 
 Each browser submits a room code over Socket.IO. The server coordinates the countdown and relays WebRTC offers, answers, and ICE candidates. The browsers use the configured STUN servers for ICE address discovery and exchange audio and video peer to peer.
 
@@ -96,6 +96,12 @@ The application is configured for deployment on:
 
 Make sure to update the `VITE_SOCKET_SERVER_URL` in your frontend environment variables to point to your deployed backend URL.
 
+### Render health checks
+
+The deployed frontend requests `GET /health` on the backend configured in `VITE_SOCKET_SERVER_URL` when PeerConnect opens and every five minutes while it stays open.
+
+Render Free services can spin down after 15 minutes without inbound traffic, so the first visit after everyone closes PeerConnect can still have a cold start. [Render Free services](https://render.com/docs/free#spinning-down-on-idle)
+
 ## Contributing
 
 1. Fork the repository
@@ -106,4 +112,4 @@ Make sure to update the `VITE_SOCKET_SERVER_URL` in your frontend environment va
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the [MIT License](LICENSE).
