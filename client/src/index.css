@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 .room-screen {
-    --active-art: url("../../images/Background_2.jpg");
+    --active-art: url("../../images/Background_1.jpg");
     --waiting-landscape: url("../../images/IMG_1980.jpg");
     --waiting-portrait: url("../../images/IMG_1982.jpg");
     --disconnected-landscape: url("../../images/IMG_1974.jpg");
@@ -14,7 +14,7 @@
 }
 
 .room-screen[data-theme="dark"] {
-    --active-art: url("../../images/Background_1.jpg");
+    --active-art: url("../../images/Background_2.jpg");
     --waiting-landscape: url("../../images/IMG_1981.jpg");
     --waiting-portrait: url("../../images/IMG_1983.jpg");
     --disconnected-landscape: url("../../images/IMG_1975.jpg");
